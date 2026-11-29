@@ -12,7 +12,7 @@ export const useFocusModeStore = defineStore('focus-mode', () => {
 
   function sendMessage(message: unknown) {
     return new Promise((resolve, reject) => {
-      chrome.runtime.sendMessage(extensionId, message, (response) => {
+      chrome.runtime.sendMessage(extensionId, message, (response: unknown) => {
         if (chrome.runtime.lastError) {
           reject(chrome.runtime.lastError);
         } else {
