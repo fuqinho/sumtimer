@@ -67,7 +67,7 @@ const startDateStr = computed(() =>
 );
 
 function timeStr(time: Date) {
-  let hour = time.getHours();
+  const hour = time.getHours();
   const minute = time.getMinutes();
   //  if (hour < startHourOfDay) hour += 24;
   return hour + ':' + ('00' + minute).slice(-2);

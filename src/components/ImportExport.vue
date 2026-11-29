@@ -176,7 +176,7 @@ async function exportTogglCSV(paid: boolean) {
     if (activity.categoryId && idToCategory[activity.categoryId]) {
       projectStr = idToCategory[activity.categoryId].label;
     }
-    let taskStr = activity.label;
+    const taskStr = activity.label;
     let descriptionStr = activity.label;
     if (rec.memo) descriptionStr += ' (' + rec.memo + ')';
     for (const frame of rec.timeFrames) {

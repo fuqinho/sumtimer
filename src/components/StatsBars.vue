@@ -49,7 +49,7 @@ const start = computed(() => props.start);
 const end = computed(() => props.end);
 
 const durationInfo = computed(() => {
-  let cats = {} as DurationInfo;
+  const cats = {} as DurationInfo;
   for (const rec of records.value) {
     const duration = computeDuration(rec.data, start.value, end.value);
     if (duration < 0) {

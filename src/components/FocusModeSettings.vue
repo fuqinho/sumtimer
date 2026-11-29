@@ -57,8 +57,7 @@ async function onEnabledChanged(newEnabled: boolean, oldEnabled: boolean) {
   console.log('onEnabledChanged from', oldEnabled, 'to', newEnabled);
   if (newEnabled) {
     // Enabled by user interaction.
-    let success = false;
-    success = await focusModeStore.setConfiguration();
+    let success = await focusModeStore.setConfiguration();
     if (!success) {
       enabledModel.value = false;
       return;
@@ -79,8 +78,7 @@ async function onEnabledChanged(newEnabled: boolean, oldEnabled: boolean) {
     if (!extensionEnabled) return;
 
     // Disabled by user interaction.
-    let success = false;
-    success = await focusModeStore.setEnabled(false);
+    let success = await focusModeStore.setEnabled(false);
     if (!success) {
       console.error('failed to setEnabled(false)');
       return;

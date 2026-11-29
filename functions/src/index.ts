@@ -174,7 +174,7 @@ async function onDeleteUser(user: UserRecord) {
 
     functions.logger.log('Successfully deleted data for ' + user.uid);
   } catch (e) {
-    functions.logger.error('Failed to delete data for uid: ' + user.uid);
+    functions.logger.error('Failed to delete data for uid: ' + user.uid, e);
   }
 }
 

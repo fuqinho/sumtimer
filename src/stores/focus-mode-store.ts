@@ -10,7 +10,7 @@ export const useFocusModeStore = defineStore('focus-mode', () => {
   const functions = getFunctions(getApp(), funcRegion);
   const createCustomToken = httpsCallable(functions, 'createCustomToken');
 
-  function sendMessage(message: any) {
+  function sendMessage(message: unknown) {
     return new Promise((resolve, reject) => {
       chrome.runtime.sendMessage(extensionId, message, (response) => {
         if (chrome.runtime.lastError) {
