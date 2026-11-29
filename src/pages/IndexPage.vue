@@ -10,7 +10,7 @@ import ActivityList from '@/components/ActivityList.vue';
 import OngoingRecord from '@/components/OngoingRecord.vue';
 import WeekBars from '@/components/WeekBars.vue';
 import LandingPane from '@/components/LandingPane.vue';
-import { appVersion } from '@/common/constants';
+import { appVersion, buildCommit, buildTime } from '@/common/constants';
 import WeeklyProgress from '@/components/WeeklyProgress.vue';
 
 const authStore = useAuthStore();
@@ -55,7 +55,10 @@ const { ongoing } = storeToRefs(ongoingStore);
       <span class="q-mx-xs">|</span>
       <a href="https://twitter.com/fuqinho">@fuqinho</a>
       <span class="q-mx-xs">|</span>
-      <span>v{{ appVersion }}</span>
+      <span class="build-info">
+        v{{ appVersion }} ({{ buildCommit }},
+        {{ date.formatDate(buildTime, 'YYYY-MM-DD HH:mm') }})
+      </span>
     </div>
   </q-page>
 </template>

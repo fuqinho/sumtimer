@@ -1,4 +1,6 @@
 export const appVersion = 6;
+export const buildCommit = __BUILD_COMMIT__;
+export const buildTime = new Date(__BUILD_TIME__);
 export const startHourOfDay = 5;
 export const startDayOfWeek = 1; // Monday
 export const defaultCategoryColor = '#bdbdbd';
