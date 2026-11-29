@@ -12,12 +12,12 @@ jobs:
       GOOGLE_APPLICATION_CREDENTIALS: ./service-account.json
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Setup node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 18
+          node-version: 22
 
       - name: Restore service account
         run: |
@@ -25,7 +25,7 @@ jobs:
 
       - name: Build app
         run: |
-          npm install
+          npm ci
           npm run build
         env:
           VITE_SUMTIMER_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
@@ -42,7 +42,7 @@ jobs:
 
       - name: Setup functions
         working-directory: ./functions
-        run: npm install
+        run: npm ci
 
       - name: Deploy to Firebase
         working-directory: ./
