@@ -28,6 +28,13 @@ test.describe('Pages', () => {
   });
 
   test('shows the settings page', async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    // Logged once the focus mode settings have looked for the extension.
+    const extensionChecked = page.waitForEvent('console', (message) =>
+      message.text().startsWith('hasValidExtension')
+    );
+
     await headerTab(page, 'Settings').click();
     await expect(page).toHaveURL(/\/settings$/);
     for (const title of [
@@ -38,5 +45,10 @@ test.describe('Pages', () => {
     ]) {
       await expect(page.getByText(title).first()).toBeVisible();
     }
+
+    // The companion Chrome extension is not installed here, and the browser
+    // may not even have the `chrome` global. The page has to cope with that.
+    await extensionChecked;
+    expect(errors).toEqual([]);
   });
 });

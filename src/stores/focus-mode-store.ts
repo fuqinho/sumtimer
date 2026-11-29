@@ -23,7 +23,9 @@ export const useFocusModeStore = defineStore('focus-mode', () => {
   }
 
   async function getExtensionVersion(): Promise<string> {
-    if (!chrome.runtime) return '';
+    // `chrome` does not exist in other browsers, and `chrome.runtime` only
+    // when an extension allows this page to connect to it.
+    if (typeof chrome === 'undefined' || !chrome.runtime) return '';
 
     const version = await sendMessage({ type: 'version' });
     if (typeof version === 'string') return version;
