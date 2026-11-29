@@ -1,12 +1,16 @@
-import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
-import { UserRecord } from 'firebase-admin/lib/auth/user-record';
-import { Timestamp } from 'firebase-admin/firestore';
+// These are 1st gen functions: the triggers on creating and deleting a user
+// are bound to them, so the v1 API is used throughout.
+import * as functions from 'firebase-functions/v1';
+import type { UserRecord } from 'firebase-functions/v1/auth';
+import * as logger from 'firebase-functions/logger';
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 
 // Start writing Firebase Functions
 // https://firebase.google.com/docs/functions/typescript
 
-admin.initializeApp();
+initializeApp();
 
 const presetCategories = [
   {
@@ -52,7 +56,7 @@ const presetCategories = [
 
 async function onCreateUser(user: UserRecord) {
   try {
-    functions.logger.log(
+    logger.log(
       'Adding preset for a new user. uid:' +
         user.uid +
         ' name:' +
@@ -62,11 +66,11 @@ async function onCreateUser(user: UserRecord) {
       displayName: user.displayName || '',
       email: user.email || '',
     };
-    const userDocRef = admin.firestore().collection('users').doc(user.uid);
+    const userDocRef = getFirestore().collection('users').doc(user.uid);
     await userDocRef.create(userDoc);
 
-    const categoryCollection = admin.firestore().collection('categories');
-    const activityCollection = admin.firestore().collection('activities');
+    const categoryCollection = getFirestore().collection('categories');
+    const activityCollection = getFirestore().collection('activities');
     const cacheDoc = {
       categories: {} as {
         [key: string]: {
@@ -123,26 +127,25 @@ async function onCreateUser(user: UserRecord) {
         };
       }
 
-      const cacheDocRef = admin.firestore().collection('cache').doc(user.uid);
+      const cacheDocRef = getFirestore().collection('cache').doc(user.uid);
       await cacheDocRef.set(cacheDoc);
     }
-    functions.logger.log('Successfully added presert for ' + user.uid);
+    logger.log('Successfully added presert for ' + user.uid);
   } catch (e) {
-    functions.logger.error('Failed to write preset data for a new user.', e);
+    logger.error('Failed to write preset data for a new user.', e);
   }
 }
 
 async function onDeleteUser(user: UserRecord) {
   try {
-    functions.logger.log(
+    logger.log(
       'Deleting data for a leaving user. uid:' +
         user.uid +
         ' name:' +
         user.displayName
     );
 
-    const records = await admin
-      .firestore()
+    const records = await getFirestore()
       .collection('records')
       .where('uid', '==', user.uid)
       .get();
@@ -150,8 +153,7 @@ async function onDeleteUser(user: UserRecord) {
       await doc.ref.delete();
     }
 
-    const activities = await admin
-      .firestore()
+    const activities = await getFirestore()
       .collection('activities')
       .where('uid', '==', user.uid)
       .get();
@@ -159,8 +161,7 @@ async function onDeleteUser(user: UserRecord) {
       await doc.ref.delete();
     }
 
-    const categories = await admin
-      .firestore()
+    const categories = await getFirestore()
       .collection('categories')
       .where('uid', '==', user.uid)
       .get();
@@ -168,13 +169,13 @@ async function onDeleteUser(user: UserRecord) {
       await doc.ref.delete();
     }
 
-    await admin.firestore().collection('cache').doc(user.uid).delete();
-    await admin.firestore().collection('users').doc(user.uid).delete();
-    await admin.firestore().collection('ongoings').doc(user.uid).delete();
+    await getFirestore().collection('cache').doc(user.uid).delete();
+    await getFirestore().collection('users').doc(user.uid).delete();
+    await getFirestore().collection('ongoings').doc(user.uid).delete();
 
-    functions.logger.log('Successfully deleted data for ' + user.uid);
+    logger.log('Successfully deleted data for ' + user.uid);
   } catch (e) {
-    functions.logger.error('Failed to delete data for uid: ' + user.uid, e);
+    logger.error('Failed to delete data for uid: ' + user.uid, e);
   }
 }
 
@@ -191,5 +192,5 @@ export const createCustomToken = functions
   .region(region)
   .https.onCall((data, context) => {
     if (!context.auth) return '';
-    return admin.auth().createCustomToken(context.auth.uid);
+    return getAuth().createCustomToken(context.auth.uid);
   });
