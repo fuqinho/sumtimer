@@ -4,11 +4,7 @@ import { createI18n } from 'vue-i18n';
 import { Quasar, Notify } from 'quasar';
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
-import {
-  connectFirestoreEmulator,
-  getFirestore,
-  initializeFirestore,
-} from 'firebase/firestore';
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 
 // Import Quasar extra libraries.
 import '@quasar/extras/material-icons/material-icons.css';
@@ -29,9 +25,6 @@ if (import.meta.env.VITE_USE_EMULATOR) {
     apiKey: '.',
     authDomain: '.',
   });
-  if ((window as any).Cypress) {
-    initializeFirestore(firebaseApp, { experimentalForceLongPolling: true });
-  }
   connectFirestoreEmulator(getFirestore(firebaseApp), 'localhost', 8080);
   connectAuthEmulator(getAuth(firebaseApp), 'http://localhost:9099');
 } else {

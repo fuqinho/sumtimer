@@ -24,12 +24,14 @@ npm run build
 ### Testing
 ```bash
 # Unit tests
-npm run test:unit              # Run unit tests with Vitest
+npm run test:unit              # Run unit tests with Vitest (watch mode)
+npm run test:unit:run          # Run unit tests once
 
-# E2E tests
-npm run test:e2e:dev:emulator  # Open Cypress UI with emulator
+# E2E tests (Playwright, in e2e/)
+npx playwright install chromium  # Once, to download the browser
 npm run build:emulator         # Build for emulator testing
-npm run test:e2e:emulator      # Run all E2E tests
+npm run test:e2e:emulator      # Run all E2E tests on the built app
+npm run test:e2e:dev:emulator  # Open Playwright UI on the dev server with emulator
 
 # Run specific test file
 npm run test:unit src/composables/__tests__/util.test.ts
@@ -38,6 +40,7 @@ npm run test:unit src/composables/__tests__/util.test.ts
 ### Build & Deploy
 ```bash
 npm run lint         # ESLint with auto-fix
+npm run lint:check   # ESLint without fixing (used in CI)
 npm run type-check   # TypeScript type checking
 npm run build        # Production build
 npm run deploy       # Deploy to Firebase
@@ -102,8 +105,9 @@ await batch.commit();
 
 ### Testing Approach
 - **Unit tests**: Composables and utilities
-- **E2E tests**: Full user flows with Firebase emulator
-- Tests use pre-seeded emulator data in `cypress/firebase/data/`
+- **E2E tests**: Full user flows with Playwright and the Firebase emulator
+- Tests use pre-seeded emulator data in `e2e/firebase/data/`
+- Tests sign in through the Auth emulator's account chooser (`e2e/helpers.ts`)
 
 ### Development Notes
 

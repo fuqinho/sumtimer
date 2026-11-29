@@ -63,16 +63,21 @@ jobs:
           npm ci
           npm run build
 
+      - name: Install browser for Playwright
+        run: npx playwright install --with-deps chromium
+
       - name: Build app for emulators
         run: npm run build:emulator
 
       - name: E2E tests
         run: npm run test:e2e:emulator
 
-      - name: Upload screenshots
+      - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: cypress-screenshots
-          path: cypress/screenshots
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
           if-no-files-found: ignore

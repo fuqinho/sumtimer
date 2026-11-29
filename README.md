@@ -45,13 +45,22 @@ npm run test:unit
 
 ### Test the app (e2e tests with Firebase emulator)
 
+E2E tests are written with [Playwright](https://playwright.dev/) in `e2e/`, and
+run against the Firebase emulators with the seed data in `e2e/firebase/data/`.
+They need the Firebase CLI (`npm install -g firebase-tools`) and Java.
+
 ```bash
-npm run test:e2e:dev:emulator # Open the UI to run tests separately.
+npx playwright install chromium # Only once, to download the browser.
+(cd functions && npm ci && npm run build) # Only once, for the functions emulator.
 ```
 
 ```bash
 npm run build:emulator
 npm run test:e2e:emulator # Run all tests on the built app.
+```
+
+```bash
+npm run test:e2e:dev:emulator # Open the Playwright UI on the dev server.
 ```
 
 ### Build companion Chrome extension

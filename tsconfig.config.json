@@ -3,8 +3,8 @@
   "include": [
     "vite.config.*",
     "vitest.config.*",
-    "cypress.config.*",
-    "playwright.config.*"
+    "playwright.config.*",
+    "e2e/**/*"
   ],
   "compilerOptions": {
     "composite": true,
