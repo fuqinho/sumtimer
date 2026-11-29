@@ -25,7 +25,7 @@
     "lint:check": "eslint ."
   },
   "dependencies": {
-    "@quasar/extras": "^1.15.5",
+    "@quasar/extras": "^2.1.0",
     "firebase": "^13.4.0",
     "pinia": "^4.1.0",
     "quasar": "^2.10.1",
