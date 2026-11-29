@@ -1,4 +1,4 @@
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 
 import { execSync } from 'node:child_process';
 import { fileURLToPath, URL } from 'node:url';
@@ -44,7 +44,9 @@ export default defineConfig({
       template: { transformAssetUrls },
     }),
     quasar({
-      sassVariables: 'src/css/quasar-variables.sass',
+      sassVariables: fileURLToPath(
+        new URL('./src/css/quasar-variables.sass', import.meta.url)
+      ),
     }),
     buildInfoMeta(),
   ],
@@ -60,5 +62,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'happy-dom',
+    // e2e/ holds Playwright tests.
+    include: ['src/**/*.{test,spec}.ts'],
   },
 });
