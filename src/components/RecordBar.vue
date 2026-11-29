@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import type { StyleValue } from 'vue';
 import { storeToRefs } from 'pinia';
 import { colors } from 'quasar';
 import { Timestamp } from 'firebase/firestore';
@@ -59,7 +60,7 @@ const darkCategoryColor = computed(() =>
   colors.lighten(categoryColor.value + 'ff', -8)
 );
 
-const containerStyle = computed(() => {
+const containerStyle = computed((): StyleValue => {
   let recStart = 0;
   let recEnd = 1;
   if (props.doc) {

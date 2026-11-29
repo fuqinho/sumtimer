@@ -1,3 +1,15 @@
 #app {
   width: 100%;
 }
+
+/*
+ * Newer Quasar derives these label colors from the color of their parent,
+ * which fades them twice inside a "side" section (itself already 54% black).
+ * Keep the fixed colors the app was designed with.
+ */
+.q-item__section--side .q-item__label--caption {
+  color: rgba(0, 0, 0, 0.54);
+}
+.q-item__section--side .q-item__label--overline {
+  color: rgba(0, 0, 0, 0.7);
+}
