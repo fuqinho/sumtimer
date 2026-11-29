@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue';
-import { FirebaseApp, initializeApp } from 'firebase/app';
+import { FirebaseApp, FirebaseOptions, initializeApp } from 'firebase/app';
 import {
   initializeAuth,
   onAuthStateChanged,
@@ -232,10 +232,19 @@ function onAuthorizedUserChanged(user: User | null) {
   }
 }
 
+// What init() reads from chrome.storage.local.
+interface StoredSettings {
+  firebaseConfig?: FirebaseOptions;
+  redirectUrl?: string;
+  urlBlockPatterns?: string[];
+  titleBlockPatterns?: string[];
+  focusCategories?: string[];
+}
+
 function init() {
   console.log('init...');
   chrome.storage.local
-    .get([
+    .get<StoredSettings>([
       'firebaseConfig',
       'redirectUrl',
       'urlBlockPatterns',
