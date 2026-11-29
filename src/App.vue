@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { getAuth, onAuthStateChanged, type Unsubscribe } from '@firebase/auth';
+import { getAuth, onAuthStateChanged, type Unsubscribe } from 'firebase/auth';
 import { useAuthStore } from '@/stores/auth-store';
 import { useRouter } from 'vue-router';
 import { useUserStore } from './stores/user-store';

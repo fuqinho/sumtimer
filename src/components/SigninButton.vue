@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useServerConfigStore } from '@/stores/server-config-store';
-import { getAuth, GoogleAuthProvider, signInWithPopup } from '@firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { storeToRefs } from 'pinia';
 
 const serverConfigStore = useServerConfigStore();

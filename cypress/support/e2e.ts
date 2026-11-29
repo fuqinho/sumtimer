@@ -29,3 +29,10 @@ firebase.firestore().settings({ host: 'localhost:8080', ssl: false });
 firebase.auth().useEmulator('http://localhost:9099');
 
 attachCustomCommands({ Cypress, cy, firebase });
+
+// Chrome reports this when a ResizeObserver callback cannot deliver all
+// notifications within a frame. It is harmless, but it reaches window.onerror
+// and Cypress would fail whichever test happens to be running.
+Cypress.on('uncaught:exception', (err) => {
+  if (err.message.includes('ResizeObserver loop')) return false;
+});

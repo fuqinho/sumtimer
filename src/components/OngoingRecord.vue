@@ -7,7 +7,7 @@ import { useOngoingStore } from '@/stores/ongoing-store';
 import TimeDisplay from '@/components/TimeDisplay.vue';
 import TimeInput from '@/components/TimeInput.vue';
 import { useRecordStore } from '@/stores/record-store';
-import type { QueryDocumentSnapshot } from '@firebase/firestore';
+import type { QueryDocumentSnapshot } from 'firebase/firestore';
 import type {
   OngoingDocumentData,
   RecordDocumentData,
@@ -79,7 +79,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div>
+  <div class="ongoing-record">
     <q-card :style="{ backgroundColor: lightenedCategoryColor }">
       <q-card-section class="row q-py-sm">
         <div class="column items-start">

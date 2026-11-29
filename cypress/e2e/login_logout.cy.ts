@@ -1,3 +1,9 @@
+// Signs out through the account menu, as a user would.
+function signOutFromMenu() {
+  cy.get('header .q-toolbar .q-item.q-item--clickable').click();
+  cy.contains('.q-menu .q-item__section', 'Sign out').click();
+}
+
 describe('Login / Logout', () => {
   beforeEach(() => {
     cy.visit('/');
@@ -14,7 +20,7 @@ describe('Login / Logout', () => {
     cy.get('.q-item.activity').should('have.length', 8);
 
     // Logout
-    cy.logout();
+    signOutFromMenu();
     cy.get('#btn-signin').should('exist');
   });
 
@@ -26,7 +32,7 @@ describe('Login / Logout', () => {
     cy.get('.q-item.activity').first().contains('General work');
     cy.get('.q-item.activity').last().contains('House cleaning');
 
-    cy.logout();
+    signOutFromMenu();
     // Preset activities should disappear.
     cy.get('.q-item.activity').should('not.exist');
   });

@@ -5,7 +5,7 @@ import {
   GoogleAuthProvider,
   reauthenticateWithPopup,
   type UserCredential,
-} from '@firebase/auth';
+} from 'firebase/auth';
 import { storeToRefs } from 'pinia';
 import { useQuasar } from 'quasar';
 import { ref } from 'vue';
