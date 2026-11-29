@@ -1,9 +1,8 @@
 name: CI
 on:
-  push:
-    branches:
-      - main
   pull_request:
+  # The deployment workflows run this first, and deploy only if it passes.
+  workflow_call:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
