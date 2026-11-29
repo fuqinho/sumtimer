@@ -1,0 +1,60 @@
+# Dependabot version updates: once a month, minor and patch updates of each
+# package in one pull request, each major update in its own.
+version: 2
+updates:
+  # The app.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        # TypeScript makes breaking changes in minor versions, and the lint
+        # tools have to support them first.
+        exclude-patterns: ['typescript']
+        update-types: [minor, patch]
+    ignore:
+      # Blocked until typescript-eslint and vue-tsc support TypeScript 7.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Kept at the Node.js version of CI and the Cloud Functions.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  # Cloud Functions. CI builds them, but does not test what they do.
+  - package-ecosystem: npm
+    directory: /functions
+    schedule:
+      interval: monthly
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        exclude-patterns: ['typescript']
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
+  # Chrome extension.
+  - package-ecosystem: npm
+    directory: /chrome_extension
+    schedule:
+      interval: monthly
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        exclude-patterns: ['typescript']
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
+  # Actions used by the workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
