@@ -4,7 +4,7 @@
     "lint": "eslint .",
     "build": "tsc",
     "build:watch": "tsc --watch",
-    "type-check:test": "tsc -p tsconfig.test.json",
+    "type-check:test": "tsc -p test",
     "test": "npm run type-check:test && vitest run",
     "test:integration": "firebase emulators:exec --only firestore --project demo-sumtimer 'vitest run --config vitest.integration.config.mts'",
     "serve": "npm run build && firebase emulators:start --only functions",

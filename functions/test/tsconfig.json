@@ -1,0 +1,11 @@
+{
+  // Also what Vitest reads for the tests: without a tsconfig.json of their
+  // own, it would go on to the one of the app at the top of the repository.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "types": ["node"]
+  },
+  "include": [".", "../src"]
+}
