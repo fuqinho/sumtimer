@@ -39,7 +39,7 @@
     "@quasar/vite-plugin": "^2.0.2",
     "@testing-library/vue": "^8.1.0",
     "@types/chrome": "^0.3.9",
-    "@types/node": "^22.20.7",
+    "@types/node": "^24.19.4",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
