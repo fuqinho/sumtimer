@@ -12,6 +12,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  type QueryConstraint,
   QuerySnapshot,
   Timestamp,
   type Unsubscribe,
@@ -119,21 +120,22 @@ export const useRecordStore = defineStore('records', () => {
     uid: string,
     start: Date,
     end: Date,
-    reverse?: boolean
+    reverse?: boolean,
+    maxRecords?: number
   ) {
     stopWatchRequestedRecords();
 
     requestedStartMs = start.getTime();
     requestedEndMs = end.getTime();
 
-    const q = query(
-      collection(getFirestore(), 'records'),
+    const constraints: QueryConstraint[] = [
       where('uid', '==', uid),
       where('end', '>', start),
       where('end', '<', end),
       orderBy('end', reverse ? 'asc' : 'desc'),
-      limitToLast(300)
-    );
+    ];
+    if (maxRecords) constraints.push(limitToLast(maxRecords));
+    const q = query(collection(getFirestore(), 'records'), ...constraints);
     unsubRequested = onSnapshot(q, (snapshot) => {
       snapshot.docChanges().forEach((change) => {
         if (change.type === 'added') {
@@ -289,7 +291,7 @@ export const useRecordStore = defineStore('records', () => {
     if (uid.value) {
       const start = startOfWeek(startTime);
       const end = date.addToDate(start, { days: 8 });
-      startWatchRequestedRecords(uid.value, start, end);
+      startWatchRequestedRecords(uid.value, start, end, false, 300);
     }
   }
 
@@ -297,6 +299,8 @@ export const useRecordStore = defineStore('records', () => {
     if (uid.value) {
       const start = startOfMonth(startTime);
       const end = date.addToDate(start, { months: 1, days: 1 });
+      // No limit: the date range bounds the result, and a limit would
+      // silently drop the first days of a month with many records.
       startWatchRequestedRecords(uid.value, start, end, true);
     }
   }
