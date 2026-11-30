@@ -62,6 +62,8 @@ export interface RecordDocumentData extends DocumentData {
   duration: number;
   subs?: TimestampSection[];
   memo?: string;
+  // Set on a record that was imported from an external source.
+  ext?: { src: string; id: string; kind: string };
 }
 
 export interface RecordDoc {
@@ -116,4 +118,16 @@ export interface ServerConfigData extends DocumentData {
   latestVersion: number;
   requiredVersion: number;
   signupDisabled: boolean;
+}
+
+// Settings of the import of records from external sources.
+export interface ImportConfigData extends DocumentData {
+  enabled?: boolean;
+  // The activities that sleep and exercise are recorded as.
+  sleepAid?: string | null;
+  exerciseDefaultAid?: string | null;
+  // The activities of single types of exercise.
+  exerciseAids?: { [type: string]: string };
+  // Set by the server while a token for sending records exists.
+  tokenIssuedAt?: Timestamp;
 }

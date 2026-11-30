@@ -12,3 +12,5 @@ export const recordsPerPage = 20;
 export const activitiesPerPage = 20;
 export const maxPauseDurationMs = 30 * 60 * 1000;
 export const maxRecentActRecords = 3;
+// Where the Cloud Functions run.
+export const functionsRegion = 'asia-northeast2';

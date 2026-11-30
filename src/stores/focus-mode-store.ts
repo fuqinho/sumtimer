@@ -2,12 +2,11 @@
 import { defineStore } from 'pinia';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import { getApp } from 'firebase/app';
+import { functionsRegion } from '@/common/constants';
 
 export const useFocusModeStore = defineStore('focus-mode', () => {
   const extensionId = import.meta.env.VITE_SUMTIMER_EXTENSION_ID;
-  const funcRegion = 'asia-northeast2';
-
-  const functions = getFunctions(getApp(), funcRegion);
+  const functions = getFunctions(getApp(), functionsRegion);
   const createCustomToken = httpsCallable(functions, 'issueCustomToken');
 
   function sendMessage(message: unknown) {

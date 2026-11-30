@@ -96,7 +96,18 @@ async function deleteRecord() {
           >{{ lcl(categoryName) }}</q-badge
         ></q-item-label
       >
-      <q-item-label>{{ lcl(activityName) }}</q-item-label>
+      <q-item-label>
+        {{ lcl(activityName) }}
+        <q-icon
+          v-if="props.doc.data.ext"
+          name="sync"
+          size="xs"
+          color="grey"
+          class="imported-icon"
+        >
+          <q-tooltip>{{ $t('imImportedRecord') }}</q-tooltip>
+        </q-icon>
+      </q-item-label>
     </q-item-section>
     <q-item-section class="col">
       <q-item-label v-if="props.doc.data.memo" top>

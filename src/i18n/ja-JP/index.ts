@@ -75,11 +75,62 @@ export default {
   stDeleteAccountConfirm:
     'アカウントと全てのデータを削除します。確認のため、アカウントのEmailアドレスを入力してください。',
 
+  // Import of records from external sources
+  imTitle: '自動取り込み',
+  imDesc:
+    'HealthConnectorなどの外部ソースから送られた睡眠と運動を記録します。同じ時間帯にタイマーで付けた記録があれば、そちらを優先します。',
+  imSleepActivity: '睡眠のアクティビティ',
+  imExerciseActivity: '運動のアクティビティ',
+  imExerciseTypes: '運動の種別ごとのアクティビティ',
+  imExerciseTypesHint: '種別はプレビューを実行するとここに表示されます。',
+  imSameAsExercise: '運動と同じ',
+  imEnable: '自動で取り込む',
+  imEnableHint: '先に睡眠と運動のアクティビティを選んでください。',
+  imToken: '送信元のトークン',
+  imTokenIssued: '{date} に発行',
+  imTokenNone: '未発行',
+  imIssueToken: 'トークンを発行',
+  imReissueToken: '再発行',
+  imRevokeToken: '失効',
+  imTokenDialogTitle: '送信元に設定する値',
+  imTokenDialogDesc:
+    '記録を送る側にこの値を設定してください。トークンが表示されるのは今だけです。以前に発行したトークンは使えなくなりました。',
+  imEndpoint: 'URL',
+  imCopied: 'コピーしました。',
+  imStatus: '受信した記録',
+  imStateImported: '取り込み済み',
+  imStatePending: '保留',
+  imStateSkippedOverlap: 'スキップ（記録済み）',
+  imStateSkippedUnmapped: 'スキップ（アクティビティなし）',
+  imStateRejected: '拒否',
+  imLastReceived: '最終受信: {date}',
+  imNothingReceived: 'まだ何も受信していません。',
+  imPreview: 'プレビュー',
+  imPreviewTitle: '取り込まれる内容',
+  imPreviewNone: '取り込むものはありません。',
+  imSleep: '睡眠',
+  imExercise: '運動',
+  imPreviewCounts:
+    '取り込み {imported} 件、記録済みでスキップ {skipped} 件、アクティビティなし {unmapped} 件',
+  imCoveredElsewhere:
+    'このうち {num} 件は、別のカテゴリーの記録と時間が重なっていますが取り込まれます。同じ活動なら、上でそのカテゴリーのアクティビティを選んでください。',
+  imApply: '保留分を取り込む',
+  imApplied: '{imported} 件を取り込み、{skipped} 件をスキップしました。',
+  imPurge: '取り込みを取り消す',
+  imPurgeConfirm:
+    '取り込みを無効にし、取り込んだ記録を削除します。編集した記録は残ります。受信済みの内容はもう一度取り込めます。',
+  imPurged:
+    '取り込んだ記録を {purged} 件削除しました。編集済みの {kept} 件は残しています。',
+  imFailed: '操作に失敗しました。',
+  imImportedRecord: '自動で取り込んだ記録',
+
   // Dialog/Notification messages,
   msgCategoryNameRequired: 'カテゴリー名は必須です',
   msgActivityNameRequired: 'アクティビティ名は必須です',
   msgConfirmActivityRecords:
     'このアクティビティに関連付いている{num}個の記録も削除してよいですか？',
+  msgActivityIsImportTarget:
+    '自動取り込みの記録先になっています。先に設定で別のアクティビティを選んでください。',
 
   // Preset categories / activities
   catWork: '仕事',

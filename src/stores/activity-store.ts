@@ -23,10 +23,13 @@ import type { PortableActivity } from '@/types/portable';
 import { useAuthStore } from '@/stores/auth-store';
 import { useCacheStore } from '@/stores/cache-store';
 import { useRecordStore } from './record-store';
+import { useImportStore } from './import-store';
 
 export const enum DeleteActivityResult {
   Success,
   ErrorHasRecords,
+  // Imported records go to the activity.
+  ErrorImportTarget,
 }
 
 export const useActivityStore = defineStore('activities', () => {
@@ -34,6 +37,7 @@ export const useActivityStore = defineStore('activities', () => {
   const authStore = useAuthStore();
   const cacheStore = useCacheStore();
   const recordStore = useRecordStore();
+  const importStore = useImportStore();
   const { uid } = storeToRefs(authStore);
 
   async function addActivity(
@@ -58,6 +62,10 @@ export const useActivityStore = defineStore('activities', () => {
   }
 
   async function deleteActivity(id: string): Promise<DeleteActivityResult> {
+    // The import would have nowhere to put its records.
+    if (importStore.isTarget(id)) {
+      return DeleteActivityResult.ErrorImportTarget;
+    }
     // Check if the specified activity has records.
     const recordsCount = await recordStore.countRecords(id);
     if (recordsCount > 0) {

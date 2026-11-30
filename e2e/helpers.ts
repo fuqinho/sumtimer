@@ -75,6 +75,15 @@ export function headerTab(page: Page, label: string): Locator {
   return page.locator('header .q-tab', { hasText: label });
 }
 
+// Opens a page from where the current one was scrolled down: the header
+// hides then, and shows again at the top.
+export async function openTab(page: Page, label: string) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const tab = headerTab(page, label);
+  await expect(tab).toBeInViewport();
+  await tab.click();
+}
+
 export function activityItem(page: Page, label: string): Locator {
   return page.locator('.q-item.activity', { hasText: label });
 }

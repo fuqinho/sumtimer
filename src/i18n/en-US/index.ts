@@ -73,11 +73,61 @@ export default {
     'Delete your account from Sumtimer. It also deletes all stored data such as records, activities, and categories permanently.',
   stDeleteAccountBtn: 'Delete account',
 
+  // Import of records from external sources
+  imTitle: 'Automatic import',
+  imDesc:
+    'Records the sleep and the exercise that an external source, such as HealthConnector, sends to Sumtimer. A record you make with the timer wins over an imported one of the same time.',
+  imSleepActivity: 'Activity for sleep',
+  imExerciseActivity: 'Activity for exercise',
+  imExerciseTypes: 'Activities for single types of exercise',
+  imExerciseTypesHint: 'The types show up here after a preview.',
+  imSameAsExercise: 'Same as exercise',
+  imEnable: 'Import automatically',
+  imEnableHint: 'Choose the activities for sleep and exercise first.',
+  imToken: 'Token of the source',
+  imTokenIssued: 'Issued on {date}',
+  imTokenNone: 'Not issued',
+  imIssueToken: 'Issue token',
+  imReissueToken: 'Issue again',
+  imRevokeToken: 'Revoke',
+  imTokenDialogTitle: 'Settings for the source',
+  imTokenDialogDesc:
+    'Set these in the source that sends the records. The token is shown only now, and a token issued earlier has stopped working.',
+  imEndpoint: 'URL',
+  imCopied: 'Copied.',
+  imStatus: 'Received so far',
+  imStateImported: 'Imported',
+  imStatePending: 'Waiting',
+  imStateSkippedOverlap: 'Skipped: already recorded',
+  imStateSkippedUnmapped: 'Skipped: no activity',
+  imStateRejected: 'Rejected',
+  imLastReceived: 'Last received: {date}',
+  imNothingReceived: 'Nothing received yet.',
+  imPreview: 'Preview',
+  imPreviewTitle: 'What would be imported',
+  imPreviewNone: 'There is nothing to import.',
+  imSleep: 'Sleep',
+  imExercise: 'Exercise',
+  imPreviewCounts:
+    'import {imported}, skip {skipped} as already recorded, {unmapped} without an activity',
+  imCoveredElsewhere:
+    '{num} of these would be imported although records of other categories cover them. If they are the same activities, choose an activity of that category above.',
+  imApply: 'Import what is waiting',
+  imApplied: 'Imported {imported}, skipped {skipped}.',
+  imPurge: 'Undo the import',
+  imPurgeConfirm:
+    'This disables the import and deletes the imported records. Records that you edited stay. What was received can be imported again.',
+  imPurged: 'Deleted {purged} imported records. {kept} edited records stay.',
+  imFailed: 'The operation failed.',
+  imImportedRecord: 'Imported automatically',
+
   // Dialog/Notification messages,
   msgCategoryNameRequired: 'Category name is required',
   msgActivityNameRequired: 'Activity name is required',
   msgConfirmActivityRecords:
     'Are you OK to delete {num} records about this activity?',
+  msgActivityIsImportTarget:
+    'Imported records go to this activity. Choose another activity for them in the settings first.',
 
   // Preset categories / activities
   catWork: 'Work',

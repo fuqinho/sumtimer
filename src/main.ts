@@ -5,6 +5,8 @@ import { Quasar, Notify } from 'quasar';
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
+import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
+import { functionsRegion } from '@/common/constants';
 
 // Import Quasar extra libraries.
 import '@quasar/extras/material-icons/material-icons.css';
@@ -27,6 +29,11 @@ if (import.meta.env.VITE_USE_EMULATOR) {
   });
   connectFirestoreEmulator(getFirestore(firebaseApp), 'localhost', 8080);
   connectAuthEmulator(getAuth(firebaseApp), 'http://localhost:9099');
+  connectFunctionsEmulator(
+    getFunctions(firebaseApp, functionsRegion),
+    'localhost',
+    5001
+  );
 } else {
   const firebaseConfig = {
     apiKey: import.meta.env.VITE_SUMTIMER_FIREBASE_API_KEY,

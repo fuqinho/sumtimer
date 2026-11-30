@@ -38,8 +38,8 @@ async function stubExtension(page: Page) {
   });
 }
 
-// The function that issues the token with which the extension signs in. It is
-// not served by the emulators the tests run on.
+// The function that issues the token with which the extension signs in. The
+// tests answer in its place, to make it succeed or fail.
 async function stubIssueCustomToken(page: Page, succeeds: boolean) {
   await page.route('**/issueCustomToken', (route) =>
     succeeds

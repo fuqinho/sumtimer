@@ -2,12 +2,15 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
+import { useQuasar } from 'quasar';
+import { useI18n } from 'vue-i18n';
 import type { CachedActivity } from '@/types/documents';
 import { defaultCategoryColor, defaultCategoryName } from '@/common/constants';
 import { useRecordStore } from '@/stores/record-store';
 import { useActivityStore } from '@/stores/activity-store';
 import { useOngoingStore } from '@/stores/ongoing-store';
 import { useCacheStore } from '@/stores/cache-store';
+import { useImportStore } from '@/stores/import-store';
 import ActivityForm from '@/components/ActivityForm.vue';
 import HoursLabel from '@/components/HoursLabel.vue';
 import { useUtil } from '@/composables/util';
@@ -22,7 +25,10 @@ const activityStore = useActivityStore();
 const recordStore = useRecordStore();
 const ongoingStore = useOngoingStore();
 const cacheStore = useCacheStore();
+const importStore = useImportStore();
 const router = useRouter();
+const $q = useQuasar();
+const { t } = useI18n();
 const { lcl } = useUtil();
 
 // =========================== Refs ============================================
@@ -48,6 +54,12 @@ async function startActivity() {
 }
 
 async function startDeleteActivity() {
+  // Checked before anything is deleted: deleting the activity would start
+  // with its records.
+  if (importStore.isTarget(props.act.id)) {
+    $q.notify({ type: 'negative', message: t('msgActivityIsImportTarget') });
+    return;
+  }
   if (!numRecords.value) {
     await deleteActivity();
   } else {
@@ -57,6 +69,7 @@ async function startDeleteActivity() {
 
 async function deleteActivity() {
   const aid = props.act.id;
+  if (importStore.isTarget(aid)) return;
   await recordStore.deleteRecordsByActivityId(aid);
   await activityStore.deleteActivity(aid);
 }

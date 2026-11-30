@@ -4,6 +4,7 @@ import ImportExport from '@/components/ImportExport.vue';
 import DangerSettings from '@/components/DangerSettings.vue';
 import UserPreference from '@/components/UserPreference.vue';
 import GoalSettings from '@/components/GoalSettings.vue';
+import ImportSettings from '@/components/ImportSettings.vue';
 </script>
 
 <template>
@@ -16,6 +17,9 @@ import GoalSettings from '@/components/GoalSettings.vue';
     </q-card>
     <q-card class="q-pb-sm">
       <GoalSettings />
+    </q-card>
+    <q-card class="q-pb-sm">
+      <ImportSettings />
     </q-card>
     <q-card class="q-pb-sm">
       <ImportExport />
