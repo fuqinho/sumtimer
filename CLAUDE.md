@@ -35,6 +35,10 @@ npm run test:e2e:dev:emulator  # Open Playwright UI on the dev server with emula
 
 # Run specific test file
 npm run test:unit src/composables/__tests__/util.test.ts
+
+# Cloud Functions (in functions/)
+npm test                       # Type check and unit tests
+npm run test:integration       # Tests on the Firestore emulator
 ```
 
 ### Build & Deploy
@@ -131,7 +135,17 @@ Companion extension in `chrome_extension/` for easier time tracking:
 /ongoings/{uid}       # Current timing session (one per user)  
 /cache/{uid}          # Denormalized performance cache
 /configs/server       # Server configuration
+/users/{uid}/integrations/external  # Settings of the import from external sources
+/users/{uid}/imports/{id}           # Ledger of the import (written by Cloud Functions only)
+/users/{uid}/private/ingestToken    # Hash of the import token (no client access)
 ```
+
+#### Import from External Sources
+- `functions/src/imports/` takes sleep and exercise sessions from a source
+  (HealthConnector) and turns them into records. `docs/health-import-design.md`
+  has the design.
+- A record made by the import has an `ext` field. Records without it are the
+  user's own, and win over imported records they overlap.
 
 #### Time Tracking Logic
 - Records support pause/resume via `subs` array

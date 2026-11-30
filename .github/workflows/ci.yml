@@ -44,12 +44,13 @@ jobs:
         with:
           node-version: 24
 
-      - name: Lint and build Cloud Functions
+      - name: Lint, build and test Cloud Functions
         working-directory: ./functions
         run: |
           npm ci
           npm run lint
           npm run build
+          npm test
 
   extension:
     runs-on: ubuntu-latest
@@ -96,6 +97,10 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      - name: Integration tests of Cloud Functions
+        working-directory: ./functions
+        run: npm run test:integration
 
       - name: Install browser for Playwright
         run: npx playwright install --with-deps chromium

@@ -1,6 +1,12 @@
 // These are 2nd gen functions, which is what the Node.js 24 runtime requires.
 import { setGlobalOptions } from 'firebase-functions/v2';
-import { onCall } from 'firebase-functions/v2/https';
+import {
+  type CallableRequest,
+  HttpsError,
+  onCall,
+  onRequest,
+} from 'firebase-functions/v2/https';
+import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import {
   onUserCreated,
   onUserDeleted,
@@ -10,6 +16,15 @@ import * as logger from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { handleIngestRequest } from './imports/ingest';
+import { purgeImports } from './imports/purge';
+import {
+  type Cursor,
+  applyImports,
+  previewImports,
+} from './imports/reprocess';
+import { supersedeImports } from './imports/supersede';
+import { createIngestToken, revokeIngestToken } from './imports/token';
 
 // Start writing Firebase Functions
 // https://firebase.google.com/docs/functions/typescript
@@ -149,6 +164,10 @@ async function onDeleteUser(user: User) {
         user.displayName
     );
 
+    // The token goes first, so that nothing is imported into what is being
+    // deleted.
+    await revokeIngestToken(getFirestore(), user.uid);
+
     const records = await getFirestore()
       .collection('records')
       .where('uid', '==', user.uid)
@@ -174,7 +193,10 @@ async function onDeleteUser(user: User) {
     }
 
     await getFirestore().collection('cache').doc(user.uid).delete();
-    await getFirestore().collection('users').doc(user.uid).delete();
+    // With the collections under it: the settings and the ledger of imports.
+    await getFirestore().recursiveDelete(
+      getFirestore().collection('users').doc(user.uid)
+    );
     await getFirestore().collection('ongoings').doc(user.uid).delete();
 
     logger.log('Successfully deleted data for ' + user.uid);
@@ -199,3 +221,71 @@ export const issueCustomToken = onCall((request) => {
   if (!request.auth) return '';
   return getAuth().createCustomToken(request.auth.uid);
 });
+
+// ---------------------------------------------------------------------------
+// Import of records from external sources. See docs/health-import-design.md.
+
+function uidOf(request: CallableRequest) {
+  if (!request.auth) {
+    throw new HttpsError('unauthenticated', 'Sign in first.');
+  }
+  return request.auth.uid;
+}
+
+function cursorOf(value: unknown): Cursor | null {
+  const cursor = value as Partial<Cursor> | null | undefined;
+  if (
+    typeof cursor?.priority !== 'number' ||
+    typeof cursor.startMs !== 'number' ||
+    typeof cursor.id !== 'string'
+  ) {
+    return null;
+  }
+  return { priority: cursor.priority, startMs: cursor.startMs, id: cursor.id };
+}
+
+// How long a call works before it returns for the client to call again.
+const callBudgetMs = 40 * 1000;
+
+// A source sends sessions here with the token of a user. The function is
+// public, and the token is what authorizes a request.
+export const ingestExternalRecords = onRequest(
+  { invoker: 'public', maxInstances: 2, timeoutSeconds: 60, memory: '512MiB' },
+  (req, res) => handleIngestRequest(getFirestore(), req, res)
+);
+
+export const createImportToken = onCall(async (request) => ({
+  token: await createIngestToken(getFirestore(), uidOf(request)),
+}));
+
+export const revokeImportToken = onCall(async (request) => {
+  await revokeIngestToken(getFirestore(), uidOf(request));
+});
+
+export const previewPendingImports = onCall(
+  { timeoutSeconds: 120, memory: '512MiB' },
+  (request) => previewImports(getFirestore(), uidOf(request))
+);
+
+export const applyPendingImports = onCall(
+  { timeoutSeconds: 120 },
+  (request) =>
+    applyImports(
+      getFirestore(),
+      uidOf(request),
+      cursorOf(request.data?.after),
+      callBudgetMs
+    )
+);
+
+export const purgeImportedRecords = onCall(
+  { timeoutSeconds: 120 },
+  (request) => purgeImports(getFirestore(), uidOf(request), callBudgetMs)
+);
+
+export const supersedeImportsOnRecordCreated = onDocumentCreated(
+  'records/{rid}',
+  async (event) => {
+    await supersedeImports(getFirestore(), event.params.rid);
+  }
+);

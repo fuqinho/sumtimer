@@ -41,9 +41,12 @@ PocketBase: sleep_session / exercise_session
    ▼
 Sumtimer Cloud Functions（新規, asia-northeast2）
    ├ ingestExternalRecords（onRequest）: 受け取った内容を必ず台帳に残し、有効なら記録に反映
-   ├ reprocessImports（onCall）: 台帳の保留・スキップ分を再判定（プレビュー / 反映）
-   ├ purgeImports（onCall）: 取り込み記録の一括取り消し
-   └ onRecordCreated（Firestore トリガー）: 手入力の記録ができたら、重なる取り込み記録を取り下げる
+   ├ createImportToken / revokeImportToken（onCall）: 取り込みトークンの発行・失効
+   ├ previewPendingImports / applyPendingImports（onCall）: 台帳の保留・スキップ分の再判定（プレビュー / 反映）
+   ├ purgeImportedRecords（onCall）: 取り込み記録の一括取り消し
+   └ supersedeImportsOnRecordCreated（Firestore トリガー）: 手入力の記録ができたら、重なる取り込み記録を取り下げる
+
+実装は functions/src/imports/（model / validate / overlap / evaluate が Firestore に依存しない部分）。
    ▼
 Firestore ──(既存の onSnapshot)──▶ Sumtimer の UI
 ```
@@ -71,7 +74,8 @@ Firestore ──(既存の onSnapshot)──▶ Sumtimer の UI
       "start": "2026-11-29T14:31:00Z", // Z またはオフセット付きの ISO-8601 のみ
       "end":   "2026-11-29T22:05:00Z",
       "title": "Walk",                 // 任意。200 文字で切る。記録の memo になる
-      "deleted": false
+      "deleted": false,
+      "priority": 0                    // 任意、0〜9。同時に判定するとき大きいほうを先に判定する
     }
   ]
 }
@@ -82,7 +86,10 @@ Firestore ──(既存の onSnapshot)──▶ Sumtimer の UI
 
 - 形式: 上記の正規表現、日時の厳密な書式。`kind` が未知なら item 単位で `unsupported`。
 - 範囲: `start >= 現在 − 10年`、`end <= 現在 + 10分`、`1秒 <= 長さ <= 24時間`。
-- 外れた item は `rejected`（理由つき）。台帳 ID が作れる item は台帳にも `rejected` として残す。
+- 外れた item は `rejected`（理由つき）。台帳 ID が作れて、まだ台帳にない item は台帳にも `rejected` として残す
+  （すでに台帳にあるものは上書きしない）。
+- `type` / `title` / `priority` が不正でもセッションは捨てない（`type` は小文字化し、読めなければ `other`）。
+- 同じリクエスト内で同じ kind と id が重なったら、2件目以降は `rejected`。
 - 種別ごとの入れ先は `Object.hasOwn` で引く（`constructor` などの継承プロパティを踏まない）。
 
 ### ステータスコード
@@ -104,7 +111,7 @@ Firestore ──(既存の onSnapshot)──▶ Sumtimer の UI
 - トークンは `st1.<uid>.<32バイトの乱数(base64url)>`。
   `users/{uid}/private/ingestToken` に `{ hash: sha256(token), createdAt, lastUsedAt }` を保存する。
   1ユーザー1トークンが構造で保証され、アカウント削除時に一緒に消える。
-- 発行は `createIngestToken`（onCall、要ログイン）。平文は発行時の1回だけ返す。再発行で古いものは無効。
+- 発行は `createImportToken`（onCall、要ログイン）。平文は発行時の1回だけ返す。再発行で古いものは無効。
 - 取り込み関数は、形式（接頭辞・長さ・文字種）を読み取り前に確かめ、次に文書を1件読んでハッシュを比べる。
   uid はトークンからだけ得る。`lastUsedAt` の更新は1日1回まで。
 - 漏れた場合にできること: 未編集の取り込み記録の作成・更新・削除だけ。
@@ -199,21 +206,24 @@ item ごとの判定は **上から順に最初に当たった規則** を使う
 - 記録の memo は作成時に `title` を入れるだけで、以後は触らない。
 - `activity.updated`（並び順用の最終利用時刻）は取り込みでは更新しない。
 
-### `reprocessImports`（onCall、要ログイン）
+### `previewPendingImports` / `applyPendingImports`（onCall、要ログイン）
 
 台帳の `pending` / `skipped_*` / `removed_upstream`（`src.deleted` でないもの）を、
-`src.startMs` の古い順（同時刻帯は `gha_` を先）に規則 10〜13 で再判定する。
+`priority` の大きい順、次に `src.startMs` の古い順に、規則 10〜13 で再判定する。
 
-- `dryRun: true`: 何も書かず、範囲内の既存記録を一度に読んでメモリ上で判定し、件数と例を返す。
+- プレビュー: 何も書かず、範囲内の既存記録を一度に読んでメモリ上で、連携が有効だった場合の判定をする。
+  kind 別・結果別の件数、運動の種別ごとの件数、期間を返す。
   同じ実行内で「作るはず」の記録どうしの重複も数える。
-  **別カテゴリの記録と大きく重なる件数**も返す（過去の睡眠を別カテゴリで付けていた場合に気づけるように）。
-- `dryRun: false`: 50 件ずつトランザクションで反映し、残数を返す。クライアントが残数 0 まで繰り返す。
+  **別カテゴリの記録と大きく重なる件数と例**も返す（過去の睡眠を別カテゴリで付けていた場合に気づけるように）。
+- 反映: 50 件ずつトランザクションで反映する。時間切れ（40 秒）なら続きの位置を返し、
+  クライアントがそれを渡して繰り返す。
 - 設定画面の「有効化」は、プレビューを見せてから `enabled = true` にして反映を走らせる。
   これが D3（過去分）の入り口になる。
 
-### `purgeImports`（onCall、要ログイン）
+### `purgeImportedRecords`（onCall、要ログイン）
 
-台帳の `imported` のうち未編集の記録を削除して cache を減算し、台帳を `pending` に戻す。
+連携を無効にしたうえで、台帳の `imported` のうち未編集の記録を削除して cache を減算し、台帳を `pending` に戻す。
+編集済みの記録は残して `detached` にする。
 過去分の取り込み結果が意図と違ったときに、しきい値や入れ先を直してやり直すためのもの。
 **過去分を流す前に必ず用意する**（既存の JSON エクスポート/インポートは記録を削除しないので、取り消し手段にならない）。
 
@@ -244,7 +254,7 @@ item ごとの判定は **上から順に最初に当たった規則** を使う
   48時間を超える長さの記録は候補から漏れる（許容する）。同じリクエスト内の item どうしはメモリ上で判定する。
 - しきい値（50% / 25%）は定数。プレビューの結果を見て調整する。
 
-### 6.2 手入力の記録があとからできた場合（`onRecordCreated`）
+### 6.2 手入力の記録があとからできた場合（`supersedeImportsOnRecordCreated`）
 
 `records` の作成トリガー。`ext` のない記録（タイマーの終了、JSON インポート）ができたら:
 
@@ -287,6 +297,7 @@ item ごとの判定は **上から順に最初に当たった規則** を使う
   - `S`（現在 − 30秒）は PocketBase の保存書式 `YYYY-MM-DD HH:MM:SS.sssZ` で作る
     （SQLite は文字列比較で、`T` 区切りだと同じ日の全行に一致してしまう）。
 - 送る日時は `new Date(String(v).replace(" ", "T")).toISOString()` で ISO に直す。`source_package` は送らない。
+- `gha_` の行は `priority: 1`、旧 Android 由来の行は `priority: 0` で送る（8.4 の重複で `gha_` を残すため）。
 - `$http.send` は例外を投げるので try/catch する。タイムアウトは 90 秒（Function の 60 秒より長く）。
   多重起動防止は `$app.store()` のタイムスタンプ方式（TTL 15 分）。
 - カーソルを進める条件: 200 で、`results` の id が送った item と一致していること。
@@ -315,7 +326,7 @@ item ごとの判定は **上から順に最初に当たった規則** を使う
 ### 8.4 過去データの実態と扱い
 
 - 旧 Android 由来の行（HC の ID）と `gha_` の行が、時刻が完全一致しない組で両方残っている期間がある（2026-04〜05 頃）。
-  種別名の語彙も違う。Sumtimer 側の重複判定（同カテゴリ・古い順・`gha_` 優先）で片方がスキップされる。
+  種別名の語彙も違う。Sumtimer 側の重複判定（同カテゴリ・`priority` の大きい順）で `gha_` でないほうがスキップされる。
 - `gha_` の行は上流で削除されても soft delete されない（窓の突き合わせは栄養だけ）。
   **Fitbit / Google Health 側で消したセッションは Sumtimer に残る**。初版は既知の制約とし、Sumtimer 側で消してもらう。
 - PocketBase の管理画面からの物理削除はカーソルに見えない。消すときは `deleted = true` にする。
@@ -360,6 +371,9 @@ item ごとの判定は **上から順に最初に当たった規則** を使う
 - L2. 計測中のタイマーは判定に使わないので、計測中は取り込み記録が並んで見える（終了時に解消）。
 - L3. dev プロジェクトでの確認は、実データを送らず curl と合成データで行う。
 - L4. 取り込み記録が増えると、日別バーで別カテゴリの記録に重なって描かれる（クリックしづらくなる可能性）。
+- L5. **デプロイ前に確認**: Firestore トリガー（`supersedeImportsOnRecordCreated`）は、関数のリージョン
+  （asia-northeast2）が Firestore データベースのロケーションと合っていないとデプロイできない。
+  既存の関数に Firestore トリガーはないので、dev プロジェクトへの最初のデプロイで確かめる。
 
 レビューの指摘のうち採用しなかったもの:
 
