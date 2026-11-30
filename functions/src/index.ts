@@ -1,7 +1,11 @@
-// These are 1st gen functions: the triggers on creating and deleting a user
-// are bound to them, so the v1 API is used throughout.
-import * as functions from 'firebase-functions/v1';
-import type { UserRecord } from 'firebase-functions/v1/auth';
+// These are 2nd gen functions, which is what the Node.js 24 runtime requires.
+import { setGlobalOptions } from 'firebase-functions/v2';
+import { onCall } from 'firebase-functions/v2/https';
+import {
+  onUserCreated,
+  onUserDeleted,
+  type User,
+} from 'firebase-functions/v2/identity';
 import * as logger from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -54,7 +58,7 @@ const presetCategories = [
   },
 ];
 
-async function onCreateUser(user: UserRecord) {
+async function onCreateUser(user: User) {
   try {
     logger.log(
       'Adding preset for a new user. uid:' +
@@ -136,7 +140,7 @@ async function onCreateUser(user: UserRecord) {
   }
 }
 
-async function onDeleteUser(user: UserRecord) {
+async function onDeleteUser(user: User) {
   try {
     logger.log(
       'Deleting data for a leaving user. uid:' +
@@ -179,18 +183,19 @@ async function onDeleteUser(user: UserRecord) {
   }
 }
 
-const region = 'asia-northeast2'; // Osaka as default in dev.
-export const addPresetForNewUser = functions
-  .region(region)
-  .auth.user()
-  .onCreate(onCreateUser);
-export const deleteDetaForUser = functions
-  .region(region)
-  .auth.user()
-  .onDelete(onDeleteUser);
-export const createCustomToken = functions
-  .region(region)
-  .https.onCall((data, context) => {
-    if (!context.auth) return '';
-    return getAuth().createCustomToken(context.auth.uid);
-  });
+// Osaka as default in dev.
+setGlobalOptions({ region: 'asia-northeast2' });
+
+// The names differ from the ones of the 1st gen functions that these replaced
+// (addPresetForNewUser, deleteDetaForUser and createCustomToken): a function
+// cannot be turned from 1st gen into 2nd gen under the same name.
+export const addPresetOnUserCreated = onUserCreated((event) =>
+  onCreateUser(event.data)
+);
+export const deleteDataOnUserDeleted = onUserDeleted((event) =>
+  onDeleteUser(event.data)
+);
+export const issueCustomToken = onCall((request) => {
+  if (!request.auth) return '';
+  return getAuth().createCustomToken(request.auth.uid);
+});

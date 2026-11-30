@@ -8,7 +8,7 @@ export const useFocusModeStore = defineStore('focus-mode', () => {
   const funcRegion = 'asia-northeast2';
 
   const functions = getFunctions(getApp(), funcRegion);
-  const createCustomToken = httpsCallable(functions, 'createCustomToken');
+  const createCustomToken = httpsCallable(functions, 'issueCustomToken');
 
   function sendMessage(message: unknown) {
     return new Promise((resolve, reject) => {
