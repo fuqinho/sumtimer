@@ -1,6 +1,7 @@
 # 外部記録の自動取り込み（HealthConnector → Sumtimer）設計
 
-状態: v2（Opus 3体の敵対的レビューを反映し、ユーザーが方針を承認。変更点は 14 章）
+状態: v2（Opus 3体の敵対的レビューを反映し、ユーザーが方針を承認。変更点は 14 章）。
+両リポジトリとも実装済み（Sumtimer は `functions/src/imports/` と設定画面、HealthConnector は `server/pb_hooks/sumtimer_push.pb.js`）。
 対象リポジトリ: `sumtimer`（本体）、`../HealthConnector`（送信側）
 
 ## 1. 目的と前提
@@ -283,15 +284,21 @@ item ごとの判定は **上から順に最初に当たった規則** を使う
 
 ## 8. HealthConnector 側
 
-### 8.1 新規 `server/pb_hooks/sumtimer_push.pb.js`
+### 8.1 `server/pb_hooks/sumtimer_push.pb.js`
 
 - `cronAdd("sumtimer_push", "1-59/2 * * * *", ...)`。`gha_sync` とは別の cron にする
   （`gha_sync` は認可切れのとき早期に抜けるので、相乗りすると未送信分が滞る）。
 - 送信先・トークン・カーソルは、superuser 専用の新コレクション `push_targets` の行 `id = "sumtimer"` に置く
   （`oauth_tokens` と同じ扱い。環境変数にしないのは、launchd の plist 再読み込みなしでトークンを替えられるように）。
   行がない、または `enabled` でなければ何もしない。
-- カーソルは `{ target: <送信先URL>, sleep: {u, id}, exercise: {u, id} }`。
+- カーソルは `{ target: <送信先URL>, sleep_session: {u, id}, exercise_session: {u, id} }`。
   `target` が現在の URL と違えば空に戻す（dev → 本番の切り替えで手作業が要らない）。
+- **カーソルの保存は、行を読み直して同じトランザクションで書く。** tick の開始時に読んだ行をそのまま保存すると、
+  送信中に管理画面で行った編集（`enabled` を外す、トークンや URL の差し替え）を古い内容で上書きして元に戻してしまう
+  （初版の不具合。HealthConnector の `c8bdbbf` で修正）。
+  - 読み直した行の `enabled`・トークンが変わっていたら、その tick は送信中のバッチで止め、次の tick が新しい設定で始める。
+  - URL が変わっていたらカーソルを書かない（古い URL のものなので）。
+  - 行が削除されていたら作り直さない。
 - 問い合わせ: `(updated > U || (updated = U && id > I)) && updated < S` を `updated,id` 昇順で 50 行。
   - `U` は行から取った `updated` の文字列をそのまま使う。
   - `S`（現在 − 30秒）は PocketBase の保存書式 `YYYY-MM-DD HH:MM:SS.sssZ` で作る
@@ -307,9 +314,11 @@ item ごとの判定は **上から順に最初に当たった規則** を使う
 ### 8.2 状態の見える化
 
 - `sync_status` に行 `id = "sumtimer"`（`last_polled_at` / `last_error`、追加列 `last_success_at`）。
-  `last_error` は 5000 文字の上限に合わせて切る。
-- ダッシュボードの `SyncStatusBanner` は現在 `google_health` の行しか読まない（`Dashboard.tsx:1613`）。
-  `sumtimer` の行も読み、エラーが数 tick 続くか、成功が一定時間ないときに表示する。**初版に含める**。
+  `last_error` は 1000 文字で切る（列の上限は 5000 文字）。
+- ダッシュボードに `SumtimerPushBanner` を追加した。`sumtimer` の行を読み、最後の成功から 10 分以上
+  エラーが続いているとき、または一度も成功していないとき（設定の誤り）に表示する。
+  行がなければ未設定とみなして何も出さない。
+- 送信を無効にする（`enabled` を外す、行を消す）と、残っていたエラーを消す。バナーが出たままにならないようにするため。
 
 ### 8.3 送信前に直すこと（前提条件）
 
