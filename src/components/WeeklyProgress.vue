@@ -38,7 +38,8 @@ const end = computed(() => props.end);
 const recordsDurations = computed(() => {
   const res = {} as { [key: string]: number };
   for (const rec of records.value) {
-    const cid = idToActivity.value[rec.data.aid].cid;
+    // A record can outlive its activity for a moment while it is deleted.
+    const cid = idToActivity.value[rec.data.aid]?.cid;
     if (!cid) continue;
     const duration = computeDuration(rec.data, start.value, end.value);
     if (res[cid] === undefined) {
