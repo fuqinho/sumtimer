@@ -38,9 +38,7 @@ const editingActivity = ref(false);
 const activity = computed(() => idToActivity.value[aid.value]);
 const category = computed(() => idToCategory.value[activity.value.cid]);
 const bgColor = computed(() => colors.lighten(category.value.color, 90));
-const hasChange = computed(() => {
-  if (props.doc.data.aid != aid.value) return true;
-  if (props.doc.data.memo != memo.value) return true;
+const hasTimeChange = computed(() => {
   if (props.doc.data.subs) {
     if (props.doc.data.subs.length != subs.value.length) return true;
     for (let i = 0; i < subs.value.length; i++) {
@@ -52,6 +50,11 @@ const hasChange = computed(() => {
     if (props.doc.data.end !== subs.value[0].end) return true;
   }
   return false;
+});
+const hasChange = computed(() => {
+  if (props.doc.data.aid != aid.value) return true;
+  if (props.doc.data.memo != memo.value) return true;
+  return hasTimeChange.value;
 });
 
 // =========================== Methods =========================================
@@ -65,19 +68,24 @@ async function save() {
   if (props.doc.data.memo != memo.value) {
     change.memo = memo.value;
   }
-  let start = subs.value[0].start.toDate();
-  let end = subs.value[0].end.toDate();
-  let duration = 0;
-  for (const sub of subs.value) {
-    start = minDate(start, sub.start.toDate());
-    end = maxDate(end, sub.end.toDate());
-    duration += sub.end.toMillis() - sub.start.toMillis();
-  }
-  change.start = Timestamp.fromDate(start);
-  change.end = Timestamp.fromDate(end);
-  change.duration = duration;
-  if (props.doc.data.subs) {
-    change.subs = subs.value;
+  // Write the times only when they were edited here. The form holds the
+  // times from when it was opened, so writing them back unchanged would undo
+  // an update the record got in the meantime.
+  if (hasTimeChange.value) {
+    let start = subs.value[0].start.toDate();
+    let end = subs.value[0].end.toDate();
+    let duration = 0;
+    for (const sub of subs.value) {
+      start = minDate(start, sub.start.toDate());
+      end = maxDate(end, sub.end.toDate());
+      duration += sub.end.toMillis() - sub.start.toMillis();
+    }
+    change.start = Timestamp.fromDate(start);
+    change.end = Timestamp.fromDate(end);
+    change.duration = duration;
+    if (props.doc.data.subs) {
+      change.subs = subs.value;
+    }
   }
   await recordStore.updateRecord(props.doc.id, change);
 }
