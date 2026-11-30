@@ -26,7 +26,6 @@ async function setExtensionSettings() {
     .map((v) => v.trim())
     .filter((v) => !!v);
   urlBlockListModel.value = urlPatterns.join('\n');
-  await focusModeStore.setUrlBlockPatterns(urlPatterns);
 
   // Block patterns (Page title)
   const titlePatterns = titleBlockListModel.value
@@ -34,15 +33,27 @@ async function setExtensionSettings() {
     .map((v) => v.trim())
     .filter((v) => !!v);
   titleBlockListModel.value = titlePatterns.join('\n');
-  await focusModeStore.setTitleBlockPatterns(titlePatterns);
 
-  // Focus categories
-  await focusModeStore.setFocusCategories(enabledCategories.value);
-
-  $q.notify({
-    type: 'positive',
-    message: `Successfully updated extension settings.`,
-  });
+  let success = false;
+  try {
+    success =
+      (await focusModeStore.setUrlBlockPatterns(urlPatterns)) &&
+      (await focusModeStore.setTitleBlockPatterns(titlePatterns)) &&
+      (await focusModeStore.setFocusCategories(enabledCategories.value));
+  } catch (e) {
+    console.error('failed to update extension settings.', e);
+  }
+  if (success) {
+    $q.notify({
+      type: 'positive',
+      message: `Successfully updated extension settings.`,
+    });
+  } else {
+    $q.notify({
+      type: 'negative',
+      message: `Failed to update extension settings.`,
+    });
+  }
 }
 
 async function fillExtensionSetting() {
@@ -57,19 +68,19 @@ async function onEnabledChanged(newEnabled: boolean, oldEnabled: boolean) {
   console.log('onEnabledChanged from', oldEnabled, 'to', newEnabled);
   if (newEnabled) {
     // Enabled by user interaction.
-    let success = await focusModeStore.setConfiguration();
-    if (!success) {
-      enabledModel.value = false;
-      return;
+    let success = false;
+    try {
+      success =
+        (await focusModeStore.setConfiguration()) &&
+        (await focusModeStore.signIn()) &&
+        (await focusModeStore.setEnabled(true));
+    } catch (e) {
+      console.error('failed to enable focus mode.', e);
     }
-    success = await focusModeStore.signIn();
     if (!success) {
+      // Show what the extension is actually set to: not enabled.
       enabledModel.value = false;
-      return;
-    }
-    success = await focusModeStore.setEnabled(true);
-    if (!success) {
-      enabledModel.value = false;
+      $q.notify({ type: 'negative', message: `Failed to enable focus mode.` });
       return;
     }
     fillExtensionSetting();

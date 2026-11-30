@@ -93,7 +93,7 @@ export const useFocusModeStore = defineStore('focus-mode', () => {
       type: 'setUrlBlockPatterns',
       patterns: patterns,
     });
-    if (typeof result !== 'boolean' && !result) {
+    if (typeof result !== 'boolean' || !result) {
       console.warn('setUrlBlockPatterns failed.');
       return false;
     }
